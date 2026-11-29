@@ -6,6 +6,7 @@ import com.mahmoud.automation.pages.PimAddEmployeePage;
 import com.mahmoud.automation.pages.DashboardPage;
 import com.mahmoud.automation.pages.PimEmployeeListPage;
 import com.mahmoud.automation.pages.PimPersonalDetailsPage;
+import com.mahmoud.automation.utils.TestDataUtil;
 import org.testng.Assert;
 import org.testng.annotations.Test;
 
@@ -98,4 +99,37 @@ public class PimTest extends BaseTest {
                 "User should stay on Add Employee when the Employee Id is duplicated");
         log.info("Duplicate Employee Id {} correctly rejected", employeeId);
     }
+
+    @Test(description = "An employee can be found by Employee Id and then deleted")
+    public void userCanSearchAndDeleteEmployee() {
+        String employeeId = TestDataUtil.generateEmployeeId();
+        String lastName = "Del" + TestDataUtil.uniqueSuffix();
+
+        DashboardPage dashboard = loginAsAdmin();
+
+        // 1. Create an employee with a known Id
+        dashboard.openPimEmployeeList()
+                .clickAdd()
+                .enterFirstName("ToDelete")
+                .enterLastName(lastName)
+                .enterEmployeeId(employeeId)
+                .save();
+
+        // 2. Find it by Id: exactly one result
+        PimEmployeeListPage list = dashboard.openPimEmployeeList();
+        list.searchByEmployeeId(employeeId);
+        Assert.assertTrue(list.hasResults(1),
+                "Expected exactly one employee for Id " + employeeId);
+
+        // 3. Delete it
+        list.deleteFirstResult();
+
+        // 4. Search again: nothing should be found
+        list.searchByEmployeeId(employeeId);
+        Assert.assertTrue(list.hasResults(0),
+                "Employee " + employeeId + " should not be found after deletion");
+
+        log.info("Employee {} created, found and deleted", employeeId);
+    }
+
 }

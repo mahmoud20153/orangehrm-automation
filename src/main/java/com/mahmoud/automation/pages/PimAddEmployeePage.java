@@ -65,4 +65,14 @@ public class PimAddEmployeePage extends BasePage {
                 .map(e -> e.getText().trim())
                 .toList();
     }
+
+    /** Page is ready when the loader is gone and the server-generated ID has arrived. */
+    public PimAddEmployeePage waitUntilReady() {
+        waitForLoaderToDisappear();
+        wait.until(d -> {
+            String value = d.findElement(employeeIdInput).getAttribute("value");
+            return value != null && !value.isEmpty();
+        });
+        return this;
+    }
 }

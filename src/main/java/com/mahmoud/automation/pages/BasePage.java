@@ -14,7 +14,7 @@ public abstract class BasePage {
 
     protected final WebDriver driver;
     protected final WebDriverWait wait;
-
+    private final By formLoader = By.cssSelector(".oxd-form-loader");
     protected BasePage(WebDriver driver) {
         this.driver = driver;
         this.wait = new WebDriverWait(driver,
@@ -26,10 +26,12 @@ public abstract class BasePage {
     }
 
     protected void click(By locator) {
+        waitForLoaderToDisappear();
         waitForVisible(locator).click();
     }
 
     protected void type(By locator, String text) {
+        waitForLoaderToDisappear();
         WebElement element = waitForVisible(locator);
         element.clear();
         element.sendKeys(text);
@@ -45,6 +47,10 @@ public abstract class BasePage {
         } catch (TimeoutException e) {
             return false;
         }
+    }
+
+    protected void waitForLoaderToDisappear() {
+        wait.until(ExpectedConditions.invisibilityOfElementLocated(formLoader));
     }
 
 }
