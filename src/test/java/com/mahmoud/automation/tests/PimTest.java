@@ -16,7 +16,7 @@ import java.util.List;
 public class PimTest extends BaseTest {
 
     @Test(description = "PIM module is accessible from the Dashboard sidebar")
-    public void verifyPimEmployeeListOpens()
+    public void verifyPimEmployeeListOpens() {
         DashboardPage dashboard = loginAsAdmin();
         PimEmployeeListPage pimList = dashboard.openPimEmployeeList();
 
