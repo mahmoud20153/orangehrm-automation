@@ -9,13 +9,14 @@ import com.mahmoud.automation.pages.PimPersonalDetailsPage;
 import com.mahmoud.automation.utils.TestDataUtil;
 import org.testng.Assert;
 import org.testng.annotations.Test;
-
+import com.mahmoud.automation.pages.PimPersonalDetailsPage;
+import com.mahmoud.automation.utils.TestDataUtil;
 import java.util.List;
 
 public class PimTest extends BaseTest {
 
     @Test(description = "PIM module is accessible from the Dashboard sidebar")
-    public void verifyPimEmployeeListOpens() {
+    public void verifyPimEmployeeListOpens()
         DashboardPage dashboard = loginAsAdmin();
         PimEmployeeListPage pimList = dashboard.openPimEmployeeList();
 
@@ -130,6 +131,51 @@ public class PimTest extends BaseTest {
                 "Employee " + employeeId + " should not be found after deletion");
 
         log.info("Employee {} created, found and deleted", employeeId);
+    }
+
+    @Test(description = "An employee's last name can be edited and the change is persisted")
+    public void userCanEditEmployeeLastName() {
+        String employeeId = TestDataUtil.generateEmployeeId();
+        String suffix = TestDataUtil.uniqueSuffix();
+        String originalLastName = "Edit" + suffix;
+        String updatedLastName = "Edited" + suffix;
+
+        DashboardPage dashboard = loginAsAdmin();
+
+        // 1. Create an employee with a known Id
+        dashboard.openPimEmployeeList()
+                .clickAdd()
+                .enterFirstName("ToEdit")
+                .enterLastName(originalLastName)
+                .enterEmployeeId(employeeId)
+                .save();
+
+        try {
+            // 2. Find it by Id and open it for editing
+            PimPersonalDetailsPage details = dashboard.openPimEmployeeList()
+                    .searchByEmployeeId(employeeId)
+                    .editFirstResult();
+
+            Assert.assertEquals(details.getLastName(), originalLastName,
+                    "The opened employee is not the one we created");
+
+            // 3. Change the last name and save
+            details.changeLastName(updatedLastName).save();
+            Assert.assertTrue(details.isUpdateConfirmed(),
+                    "Success message was not shown after saving the change");
+
+            // 4. Reload: the new value must come from the server
+            Assert.assertEquals(details.reload().getLastName(), updatedLastName,
+                    "Last name was not persisted after reload");
+
+            log.info("Employee {} edited and verified: {} -> {}",
+                    employeeId, originalLastName, updatedLastName);
+        } finally {
+            // 5. Cleanup runs even if an assertion above failed
+            dashboard.openPimEmployeeList()
+                    .searchByEmployeeId(employeeId)
+                    .deleteFirstResult();
+        }
     }
 
 }

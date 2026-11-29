@@ -13,6 +13,10 @@ public class PimEmployeeListPage extends BasePage {
     private final By searchButton = By.xpath("//button[normalize-space()='Search']");
     private final By resultRows = By.cssSelector(".oxd-table-body .oxd-table-card");
 
+    private final By firstRowEditButton = By.xpath(
+            "(//div[contains(@class,'oxd-table-card')])[1]"
+                    + "//div[contains(@class,'oxd-table-cell-actions')]"
+                    + "//button[.//i[contains(@class,'bi-pencil-fill')]]");
     private final By firstRowDeleteButton = By.xpath(
             "(//div[contains(@class,'oxd-table-card')])[1]"
                     + "//div[contains(@class,'oxd-table-cell-actions')]"
@@ -47,9 +51,24 @@ public class PimEmployeeListPage extends BasePage {
         }
     }
 
+    public PimPersonalDetailsPage editFirstResult() {
+        waitForSingleResult();
+        click(firstRowEditButton);
+        return new PimPersonalDetailsPage(driver).waitUntilReady();
+    }
+
     public PimEmployeeListPage deleteFirstResult() {
+        waitForSingleResult();
         click(firstRowDeleteButton);
         click(confirmDeleteButton);
         return this;
+    }
+
+    /**
+     * After Search the table refreshes asynchronously, so the old rows can still be on screen.
+     * Acting on "the first row" before the refresh finishes could hit a different employee.
+     */
+    private void waitForSingleResult() {
+        wait.until(d -> d.findElements(resultRows).size() == 1);
     }
 }
