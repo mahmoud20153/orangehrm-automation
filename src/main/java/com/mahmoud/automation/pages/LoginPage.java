@@ -10,9 +10,10 @@ public class LoginPage extends BasePage {
 
     private final By usernameInput = By.name("username");
     private final By passwordInput = By.name("password");
-    private final By loginButton   = By.cssSelector("button[type='submit']");
-    private final By errorMessage  = By.cssSelector("div.oxd-alert--error");
+    private final By loginButton = By.cssSelector("button[type='submit']");
+    private final By errorMessage = By.cssSelector("div.oxd-alert--error");
     private final By validationMessage = By.cssSelector(".oxd-input-field-error-message");
+
     public LoginPage(WebDriver driver) {
         super(driver);
     }
@@ -65,6 +66,7 @@ public class LoginPage extends BasePage {
                 .map(e -> e.getText().trim())
                 .toList();
     }
+
     public LoginPage attemptLogin(String username, String password) {
         enterUsername(username);
         enterPassword(password);

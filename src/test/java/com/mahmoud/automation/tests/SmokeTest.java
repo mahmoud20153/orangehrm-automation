@@ -10,7 +10,6 @@ public class SmokeTest extends BaseTest {
     public void loginPageLoadsSuccessfully() {
         String actualTitle = driver.getTitle();
         log.info("Actual page title: {}", actualTitle);
-        Assert.assertTrue(actualTitle.contains("OrangeHRM"),
-                "Login page title mismatch! Actual: " + actualTitle);
+        Assert.assertTrue(actualTitle.contains("OrangeHRM"), "Login page title mismatch! Actual: " + actualTitle);
     }
 }

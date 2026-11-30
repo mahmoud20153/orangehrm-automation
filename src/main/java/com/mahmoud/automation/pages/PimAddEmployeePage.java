@@ -11,9 +11,9 @@ import java.util.List;
 
 public class PimAddEmployeePage extends BasePage {
 
-    private final By firstNameInput   = By.cssSelector("input[placeholder='First Name']");
-    private final By lastNameInput    = By.cssSelector("input[placeholder='Last Name']");
-    private final By saveButton       = By.xpath("//button[normalize-space()='Save']");
+    private final By firstNameInput = By.cssSelector("input[placeholder='First Name']");
+    private final By lastNameInput = By.cssSelector("input[placeholder='Last Name']");
+    private final By saveButton = By.xpath("//button[normalize-space()='Save']");
     private final By validationMessage = By.cssSelector(".oxd-input-field-error-message");
     private final By employeeIdInput = By.xpath("//label[normalize-space()='Employee Id']/following::input[1]");
     private final By employeeIdError = By.xpath(
@@ -22,6 +22,7 @@ public class PimAddEmployeePage extends BasePage {
     public String getEmployeeIdError() {
         return getText(employeeIdError);
     }
+
     public PimAddEmployeePage(WebDriver driver) {
         super(driver);
     }
@@ -40,7 +41,9 @@ public class PimAddEmployeePage extends BasePage {
         return this;
     }
 
-    /** Raw click — stays on same page. For negative tests. */
+    /**
+     * Raw click — stays on same page. For negative tests.
+     */
     public PimAddEmployeePage clickSave() {
         click(saveButton);
         return this;
@@ -59,6 +62,7 @@ public class PimAddEmployeePage extends BasePage {
         field.sendKeys(employeeId);
         return this;
     }
+
     public List<String> getValidationMessages() {
         wait.until(ExpectedConditions.visibilityOfElementLocated(validationMessage));
         return driver.findElements(validationMessage).stream()
@@ -66,7 +70,9 @@ public class PimAddEmployeePage extends BasePage {
                 .toList();
     }
 
-    /** Page is ready when the loader is gone and the server-generated ID has arrived. */
+    /**
+     * Page is ready when the loader is gone and the server-generated ID has arrived.
+     */
     public PimAddEmployeePage waitUntilReady() {
         waitForLoaderToDisappear();
         wait.until(d -> {

@@ -16,7 +16,9 @@ public class TestListener implements ITestListener {
 
     private static final Logger log = LoggerFactory.getLogger(TestListener.class);
 
-    /** Test name + first parameter (the case name) when a DataProvider is used. */
+    /**
+     * Test name + first parameter (the case name) when a DataProvider is used.
+     */
     private String displayName(ITestResult result) {
         Object[] params = result.getParameters();
         return params.length > 0 ? result.getName() + "[" + params[0] + "]" : result.getName();
@@ -51,8 +53,19 @@ public class TestListener implements ITestListener {
         }
     }
 
-    @Override public void onTestSkipped(ITestResult result) {}
-    @Override public void onTestFailedButWithinSuccessPercentage(ITestResult result) {}
-    @Override public void onStart(ITestContext context) {}
-    @Override public void onFinish(ITestContext context) {}
+    @Override
+    public void onTestSkipped(ITestResult result) {
+    }
+
+    @Override
+    public void onTestFailedButWithinSuccessPercentage(ITestResult result) {
+    }
+
+    @Override
+    public void onStart(ITestContext context) {
+    }
+
+    @Override
+    public void onFinish(ITestContext context) {
+    }
 }

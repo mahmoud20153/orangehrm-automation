@@ -31,7 +31,7 @@ public final class ScreenshotUtil {
     /**
      * Captures a screenshot of the current browser state and saves it to target/screenshots.
      *
-     * @param driver  The WebDriver instance to capture from.
+     * @param driver   The WebDriver instance to capture from.
      * @param testName The name of the test (used for the filename).
      * @return The absolute path to the saved screenshot file, or empty string if failed.
      */

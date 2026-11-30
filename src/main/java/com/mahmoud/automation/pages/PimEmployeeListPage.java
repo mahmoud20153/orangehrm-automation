@@ -8,19 +8,12 @@ public class PimEmployeeListPage extends BasePage {
 
     private final By addButton = By.xpath("//button[normalize-space()='Add']");
 
-    private final By employeeIdSearch = By.xpath(
-            "//label[normalize-space()='Employee Id']/ancestor::div[contains(@class,'oxd-input-group')]//input");
+    private final By employeeIdSearch = By.xpath("//label[normalize-space()='Employee Id']/ancestor::div[contains(@class,'oxd-input-group')]//input");
     private final By searchButton = By.xpath("//button[normalize-space()='Search']");
     private final By resultRows = By.cssSelector(".oxd-table-body .oxd-table-card");
 
-    private final By firstRowEditButton = By.xpath(
-            "(//div[contains(@class,'oxd-table-card')])[1]"
-                    + "//div[contains(@class,'oxd-table-cell-actions')]"
-                    + "//button[.//i[contains(@class,'bi-pencil-fill')]]");
-    private final By firstRowDeleteButton = By.xpath(
-            "(//div[contains(@class,'oxd-table-card')])[1]"
-                    + "//div[contains(@class,'oxd-table-cell-actions')]"
-                    + "//button[.//i[contains(@class,'bi-trash')]]");
+    private final By firstRowEditButton = By.xpath("(//div[contains(@class,'oxd-table-card')])[1]" + "//div[contains(@class,'oxd-table-cell-actions')]" + "//button[.//i[contains(@class,'bi-pencil-fill')]]");
+    private final By firstRowDeleteButton = By.xpath("(//div[contains(@class,'oxd-table-card')])[1]" + "//div[contains(@class,'oxd-table-cell-actions')]" + "//button[.//i[contains(@class,'bi-trash')]]");
     private final By confirmDeleteButton = By.xpath("//button[normalize-space()='Yes, Delete']");
 
     public PimEmployeeListPage(WebDriver driver) {
@@ -42,7 +35,9 @@ public class PimEmployeeListPage extends BasePage {
         return this;
     }
 
-    /** Waits until the table shows exactly the expected number of rows. */
+    /**
+     * Waits until the table shows exactly the expected number of rows.
+     */
     public boolean hasResults(int expected) {
         try {
             return wait.until(d -> d.findElements(resultRows).size() == expected);
@@ -61,6 +56,13 @@ public class PimEmployeeListPage extends BasePage {
         waitForSingleResult();
         click(firstRowDeleteButton);
         click(confirmDeleteButton);
+        return this;
+    }
+
+    /** The list is ready when the loader is gone and the initial table has rows. */
+    public PimEmployeeListPage waitUntilLoaded() {
+        waitForLoaderToDisappear();
+        wait.until(d -> !d.findElements(resultRows).isEmpty());
         return this;
     }
 

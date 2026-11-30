@@ -37,7 +37,9 @@ public class PimPersonalDetailsPage extends BasePage {
         return getText(employeeNameHeader);
     }
 
-    /** Ready when the loader is gone and the server has filled the last name. */
+    /**
+     * Ready when the loader is gone and the server has filled the last name.
+     */
     public PimPersonalDetailsPage waitUntilReady() {
         waitForLoaderToDisappear();
         wait.until(d -> {
@@ -65,7 +67,9 @@ public class PimPersonalDetailsPage extends BasePage {
         return getText(toastMessage).contains("Success");
     }
 
-    /** Reloads the page so the next read comes from the server, not from the form. */
+    /**
+     * Reloads the page so the next read comes from the server, not from the form.
+     */
     public PimPersonalDetailsPage reload() {
         driver.navigate().refresh();
         return waitUntilReady();

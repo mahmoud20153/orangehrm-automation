@@ -15,6 +15,7 @@ public abstract class BasePage {
     protected final WebDriver driver;
     protected final WebDriverWait wait;
     private final By formLoader = By.cssSelector(".oxd-form-loader");
+
     protected BasePage(WebDriver driver) {
         this.driver = driver;
         this.wait = new WebDriverWait(driver,
@@ -50,7 +51,8 @@ public abstract class BasePage {
     }
 
     protected void waitForLoaderToDisappear() {
-        wait.until(ExpectedConditions.invisibilityOfElementLocated(formLoader));
+        new WebDriverWait(driver, Duration.ofSeconds(ConfigReader.getInt("loader.wait")))
+                .until(ExpectedConditions.invisibilityOfElementLocated(formLoader));
     }
 
 }

@@ -20,8 +20,7 @@ public final class ConfigReader {
     private static Properties getProperties() {
         if (properties == null) {
             properties = new Properties();
-            try (InputStream input =
-                         ConfigReader.class.getClassLoader().getResourceAsStream(CONFIG_FILE)) {
+            try (InputStream input = ConfigReader.class.getClassLoader().getResourceAsStream(CONFIG_FILE)) {
                 if (input == null) {
                     throw new IllegalStateException("Config file not found on classpath: " + CONFIG_FILE);
                 }
@@ -33,7 +32,9 @@ public final class ConfigReader {
         return properties;
     }
 
-    /** Returns value for key. System property overrides the file (for CI/CD). */
+    /**
+     * Returns value for key. System property overrides the file (for CI/CD).
+     */
     public static String get(String key) {
         String override = System.getProperty(key);
         if (override != null && !override.isBlank()) {
