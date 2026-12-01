@@ -29,7 +29,7 @@ public class PimTest extends BaseTest {
             try {
                 new DashboardPage(driver).openPimEmployeeList()
                         .searchByEmployeeId(id)
-                        .deleteFirstResult();
+                        .deleteEmployeeById(id);
                 log.info("Cleanup done for employee {}", id);
             } catch (Exception e) {
                 log.warn("Cleanup failed for employee {}: {}", id, e.getMessage());
@@ -149,7 +149,7 @@ public class PimTest extends BaseTest {
                 "Expected exactly one employee for Id " + employeeId);
 
         // 3. Delete it (this test deletes its own employee, so it is not registered for cleanup)
-        list.deleteFirstResult();
+        list.deleteEmployeeById(employeeId);
 
         // 4. Search again: nothing should be found
         list.searchByEmployeeId(employeeId);
@@ -177,10 +177,10 @@ public class PimTest extends BaseTest {
                 .save();
         registerForCleanup(employeeId);
 
-        // 2. Find it by Id and open it for editing
+        // 2. Find it by Id and open THAT row for editing (never "first row")
         PimPersonalDetailsPage details = dashboard.openPimEmployeeList()
                 .searchByEmployeeId(employeeId)
-                .editFirstResult();
+                .editEmployeeById(employeeId);
 
         Assert.assertEquals(details.getLastName(), originalLastName,
                 "The opened employee is not the one we created");
