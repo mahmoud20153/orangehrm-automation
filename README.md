@@ -1,4 +1,4 @@
- OrangeHRM Test Automation Framework
+OrangeHRM Test Automation Framework
 
 ![Java](https://img.shields.io/badge/Java-17-orange?style=flat-square&logo=openjdk)
 ![Selenium](https://img.shields.io/badge/Selenium-4.46-green?style=flat-square&logo=selenium)
@@ -9,7 +9,7 @@ Professional UI test automation framework for the OrangeHRM demo application, bu
 
 **Author:** Mahmoud Reda — [github.com/mahmoud20153](https://github.com/mahmoud20153)
 
- Tech Stack
+Tech Stack
 
 | Tool | Purpose |
 |---|---|
@@ -28,7 +28,9 @@ Architecture & Design Patterns
 - **Explicit Waits Only:** Zero `Thread.sleep()` and zero implicit waits. Interactions rely on `WebDriverWait` and `ExpectedConditions` to ensure deterministic, flake-resistant tests.
 - **Data-Driven Testing:** TestNG `@DataProvider` classes decouple test data from test logic. Each data set has a unique name that appears in logs, Allure reports, and failure screenshot filenames.
 - **Row-Scoped Table Interactions:** Table actions (Edit/Delete) are scoped by business keys (e.g., Employee ID) rather than row indexes, eliminating race conditions caused by asynchronous table refreshes.
+- **SPA & Async UI Handling:** Uses `JavascriptExecutor` for atomic table column reads (preventing `StaleElementReferenceException` during Vue/React re-renders) and explicit overlay invisibility waits to prevent dropdown animations from intercepting clicks (Phantom Clicks).
 - **Automated Failure Evidence:** A custom `ITestListener` automatically captures a screenshot at the exact moment of failure, saves it locally, and attaches it to the Allure report.
+
 Project Structure
 
 ```text
@@ -38,13 +40,14 @@ src/
 │   │   ├── config/       ConfigReader (properties mapping)
 │   │   ├── drivers/      DriverFactory (ThreadLocal WebDriver management)
 │   │   ├── pages/        BasePage, LoginPage, DashboardPage, 
-│   │   │                 PimEmployeeListPage, PimAddEmployeePage, PimPersonalDetailsPage
+│   │   │                 PimEmployeeListPage, PimAddEmployeePage, PimPersonalDetailsPage,
+│   │   │                 AdminUserManagementPage
 │   │   └── utils/        ScreenshotUtil, TestDataUtil
 │   └── resources/        config.properties
 └── test/
     └── java/com/mahmoud/automation/
         ├── base/         BaseTest (driver lifecycle, loginAsAdmin fixture)
-        ├── data/         LoginData, PimData (TestNG DataProviders)
+        ├── data/         LoginData, PimData, AdminData (TestNG DataProviders)
         ├── listeners/    TestListener (screenshot on failure, Allure attachment)
-        └── tests/        SmokeTest, LoginTest, PimTest
+        └── tests/        SmokeTest, LoginTest, PimTest, AdminTest
 testng.xml                Suite definition and listener registration
