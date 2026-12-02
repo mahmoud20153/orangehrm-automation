@@ -12,7 +12,8 @@ public class DashboardPage extends BasePage {
     private final By logoutLink =
             By.xpath("//a[@class='oxd-userdropdown-link' and normalize-space()='Logout']");
     private final By pimMenu = By.cssSelector("a.oxd-main-menu-item[href*='viewPimModule']");
-
+    private final By adminMenuLink =
+            By.xpath("//a[contains(@class,'oxd-main-menu-item')][.//span[normalize-space()='Admin']]");
     public DashboardPage(WebDriver driver) {
         super(driver);
     }
@@ -42,4 +43,11 @@ public class DashboardPage extends BasePage {
         wait.until(ExpectedConditions.urlContains("/pim/viewEmployeeList"));   // keep your existing wait line as it is
         return new PimEmployeeListPage(driver).waitUntilLoaded();              // <- the changed line
     }
+
+    public AdminUserManagementPage openAdminUserManagement() {
+        click(adminMenuLink);
+        return new AdminUserManagementPage(driver).waitUntilLoaded();
+    }
+
 }
+
