@@ -58,6 +58,7 @@ public class PimTest extends BaseTest {
 
         addPage.enterFirstName(firstName)
                 .enterLastName(lastName)
+                .enterEmployeeId(TestDataUtil.generateEmployeeId())
                 .clickSave();
 
         List<String> actual = addPage.getValidationMessages();
@@ -134,26 +135,35 @@ public class PimTest extends BaseTest {
 
         DashboardPage dashboard = loginAsAdmin();
 
-        // 1. Create an employee with a known Id
-        dashboard.openPimEmployeeList()
+        // 1. Create an employee with a known Id (once)
+        PimPersonalDetailsPage details = dashboard.openPimEmployeeList()
                 .clickAdd()
                 .enterFirstName("ToDelete")
                 .enterLastName(lastName)
                 .enterEmployeeId(employeeId)
                 .save();
+        registerForCleanup(employeeId);
 
-        // 2. Find it by Id: exactly one result
+        Assert.assertTrue(details.isOnPersonalDetailsPage(),
+                "Employee creation did not navigate to Personal Details");
+
+        // 2. Search for the employee: exactly one result
         PimEmployeeListPage list = dashboard.openPimEmployeeList();
         list.searchByEmployeeId(employeeId);
-        Assert.assertTrue(list.hasResults(1),
+        list.waitForResults(1);
+
+        Assert.assertEquals(list.getVisibleResultsCount(), 1,
                 "Expected exactly one employee for Id " + employeeId);
 
-        // 3. Delete it (this test deletes its own employee, so it is not registered for cleanup)
+        // 3. Delete the employee, then stop tracking it: nothing is left to clean up
         list.deleteEmployeeById(employeeId);
+        createdEmployeeIds.remove(employeeId);
 
         // 4. Search again: nothing should be found
         list.searchByEmployeeId(employeeId);
-        Assert.assertTrue(list.hasResults(0),
+        list.waitForResults(0);
+
+        Assert.assertEquals(list.getVisibleResultsCount(), 0,
                 "Employee " + employeeId + " should not be found after deletion");
 
         log.info("Employee {} created, found and deleted", employeeId);

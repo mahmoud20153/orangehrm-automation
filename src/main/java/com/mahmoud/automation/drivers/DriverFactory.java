@@ -1,3 +1,4 @@
+
 package com.mahmoud.automation.drivers;
 
 import com.mahmoud.automation.config.ConfigReader;
@@ -8,104 +9,166 @@ import org.openqa.selenium.edge.EdgeDriver;
 import org.openqa.selenium.edge.EdgeOptions;
 import org.openqa.selenium.firefox.FirefoxDriver;
 import org.openqa.selenium.firefox.FirefoxOptions;
+import org.openqa.selenium.Dimension;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.openqa.selenium.Dimension;
-import java.time.Duration;
 
-/**
- * Thread-safe WebDriver factory.
- * Relies on Selenium 4's built-in Selenium Manager for automatic driver resolution.
- */
+import java.time.Duration;
+import java.nio.file.Files;
+import java.nio.file.Path;
+
 public final class DriverFactory {
 
-    private static final Logger log = LoggerFactory.getLogger(DriverFactory.class);
-    private static final ThreadLocal<WebDriver> driverPool = new ThreadLocal<>();
+    private static final Logger log =
+            LoggerFactory.getLogger(DriverFactory.class);
+
+    private static final ThreadLocal<WebDriver> driverPool =
+            new ThreadLocal<>();
 
     private DriverFactory() {
     }
 
-    /**
-     * Creates a new driver for the current thread and stores it in the ThreadLocal pool.
-     */
-    public static WebDriver createDriver() {
-        String browser = ConfigReader.get("browser").toLowerCase();
-        log.info("Launching browser: {}", browser);
+    public static void createDriver() {
 
-        WebDriver driver = switch (browser) {
-            case "chrome" -> createChromeDriver();
-            case "firefox" -> createFirefoxDriver();
-            case "edge" -> createEdgeDriver();
-            default -> throw new IllegalArgumentException("Unsupported browser: " + browser);
-        };
+        String browser;
 
-        configureDriver(driver);
-        driverPool.set(driver);
-        return driver;
+        try {
+            browser = ConfigReader.get("browser");
+        } catch (IllegalStateException e) {
+            browser = "edge";
+        }
+
+        if (browser == null || browser.isBlank()) {
+            browser = "edge";
+        }
+
+        log.info("Initializing browser: {}", browser);
+
+        switch (browser.toLowerCase().trim()) {
+            case "chrome":
+                driverPool.set(createChromeDriver());
+                break;
+
+            case "firefox":
+                driverPool.set(createFirefoxDriver());
+                break;
+
+            case "edge":
+            default:
+                driverPool.set(createEdgeDriver());
+                break;
+        }
+
+        configureDriver(driverPool.get());
     }
 
-    /**
-     * Returns the driver belonging to the current thread.
-     */
     public static WebDriver getDriver() {
+
         WebDriver driver = driverPool.get();
+
         if (driver == null) {
-            throw new IllegalStateException("WebDriver not initialized for this thread. Call createDriver() first.");
+            throw new IllegalStateException(
+                    "WebDriver not initialized for this thread.");
         }
+
         return driver;
     }
 
-    /**
-     * Quits the driver and removes it from the pool (prevents memory leaks).
-     */
     public static void quitDriver() {
+
         WebDriver driver = driverPool.get();
+
         if (driver != null) {
-            driver.quit();
-            driverPool.remove();
-            log.info("Browser closed and driver removed from pool");
+            try {
+                driver.quit();
+                log.info("Browser closed successfully");
+            } finally {
+                driverPool.remove();
+            }
         }
     }
 
-    // ---------- private builders ----------
+    // ---------- Private builders ----------
 
     private static WebDriver createChromeDriver() {
+
         ChromeOptions options = new ChromeOptions();
+
         if (ConfigReader.getBoolean("headless")) {
-            options.addArguments("--headless=new", "--window-size=1920,1080");
+            options.addArguments(
+                    "--headless=new",
+                    "--window-size=1920,1080"
+            );
         }
-        options.addArguments("--disable-notifications", "--remote-allow-origins=*");
+
+        options.addArguments(
+                "--disable-notifications",
+                "--remote-allow-origins=*"
+        );
+
+        String driverPath = System.getProperty("webdriver.chrome.driver");
+
+        if (driverPath != null && !driverPath.isBlank()) {
+
+            Path path = Path.of(driverPath);
+
+            if (!Files.isRegularFile(path)) {
+                throw new IllegalArgumentException(
+                        "ChromeDriver not found: " + driverPath);
+            }
+
+            log.info("Using local ChromeDriver: {}", driverPath);
+        } else {
+            log.info("Using Selenium Manager for ChromeDriver resolution");
+        }
+
         return new ChromeDriver(options);
     }
 
     private static WebDriver createFirefoxDriver() {
+
         FirefoxOptions options = new FirefoxOptions();
+
         if (ConfigReader.getBoolean("headless")) {
-            options.addArguments("--headless=new", "--window-size=1920,1080");
+            options.addArguments("--headless");
         }
-        options.addArguments("--disable-notifications", "--remote-allow-origins=*");
+
         return new FirefoxDriver(options);
     }
 
     private static WebDriver createEdgeDriver() {
+
         EdgeOptions options = new EdgeOptions();
+
         if (ConfigReader.getBoolean("headless")) {
-            options.addArguments("--headless=new", "--window-size=1920,1080");
+            options.addArguments("--headless=new");
         }
-        options.addArguments("--disable-notifications", "--remote-allow-origins=*");
+
+        options.addArguments("--disable-notifications");
+
+        log.info("Using Selenium Manager for EdgeDriver resolution");
+
         return new EdgeDriver(options);
     }
 
     private static void configureDriver(WebDriver driver) {
-        driver.manage().timeouts()
-                .pageLoadTimeout(Duration.ofSeconds(ConfigReader.getInt("page.load.timeout")));
-        // Best practice: zero implicit waits - we use explicit waits only (Phase 4)
+
+        driver.manage().timeouts().pageLoadTimeout(
+                Duration.ofSeconds(
+                        ConfigReader.getInt("page.load.timeout")
+                )
+        );
+
         driver.manage().timeouts().implicitlyWait(Duration.ZERO);
 
         if (ConfigReader.getBoolean("headless")) {
-            // A headless browser has no real screen, so maximize() cannot be trusted.
-            driver.manage().window().setSize(new Dimension(1920, 1080));
+
+            driver.manage().window().setSize(
+                    new Dimension(1920, 1080)
+            );
+
         } else if (ConfigReader.getBoolean("window.maximize")) {
+
             driver.manage().window().maximize();
         }
     }

@@ -6,7 +6,9 @@ import org.openqa.selenium.TimeoutException;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.support.ui.ExpectedConditions;
+import org.openqa.selenium.support.ui.WebDriverWait;
 
+import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -146,19 +148,22 @@ public class AdminUserManagementPage extends BasePage {
     }
 
     @SuppressWarnings("unchecked")
-    public List<String> getColumnValues(int cellIndex) {
-        String script = String.format(
+    private List<String> getColumnValues(int columnIndex) {
+
+        String script =
                 "var rows = document.querySelectorAll('.oxd-table-body .oxd-table-card');" +
                         "var results = [];" +
                         "for (var i = 0; i < rows.length; i++) {" +
-                        "  var cells = rows[i].querySelectorAll('.oxd-table-cell');" +
-                        "  if (cells.length > %d) {" +
-                        "    results.push(cells[%d].innerText.trim());" +
-                        "  }" +
+                        "   var cells = rows[i].querySelectorAll('.oxd-table-cell');" +
+                        "   if (cells.length > " + columnIndex + ") {" +
+                        "       results.push(cells[" + columnIndex + "].innerText.trim());" +
+                        "   }" +
                         "}" +
-                        "return results;", cellIndex, cellIndex);
+                        "return results;";
 
-        return (List<String>) ((JavascriptExecutor) driver).executeScript(script);
+        JavascriptExecutor js = (JavascriptExecutor) driver;
+
+        return (List<String>) js.executeScript(script);
     }
 
     public List<String> getUsernameColumn() {
@@ -176,27 +181,18 @@ public class AdminUserManagementPage extends BasePage {
         return this;
     }
 
+    public void waitForRoleFilter(String expectedRole) {
+
+        WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(10));
+
+        wait.until(d -> {
+            List<String> roles = getUserRoleColumn();
+
+            return !roles.isEmpty() &&
+                    roles.stream().allMatch(role ->
+                            role.trim().equals(expectedRole)
+                    );
+        });
+    }
+
 }
-//    public AdminUserManagementPage filterByUserRole(String role) {
-//        selectDropdownValue(userRoleSelect, role);
-//        triggerSearch();   // <--- CHANGED
-//        return this;
-//    }
-//
-//    public AdminUserManagementPage filterByStatus(String status) {
-//        selectDropdownValue(statusSelect, status);
-//        triggerSearch();   // <--- CHANGED
-//        return this;
-//    }
-//
-//    public AdminUserManagementPage searchByUsername(String username) {
-//        type(usernameSearch, username);
-//        triggerSearch();   // <--- CHANGED
-//        return this;
-//    }
-//
-//    public AdminUserManagementPage resetFilters() {
-//        click(resetButton);
-//        triggerSearch();   // <--- CHANGED (Click Search after Reset to apply empty filter)
-//        return this;
-//    }

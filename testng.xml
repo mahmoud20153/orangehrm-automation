@@ -1,6 +1,7 @@
 <!DOCTYPE suite SYSTEM "https://testng.org/testng-1.0.dtd">
 <suite name="OrangeHRM Regression Suite" verbose="1">
     <listeners>
+        <listener class-name="com.mahmoud.automation.listeners.LocalePin"/>
         <listener class-name="com.mahmoud.automation.listeners.TestListener"/>
     </listeners>
 

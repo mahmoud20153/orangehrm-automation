@@ -118,4 +118,9 @@ public class PimEmployeeListPage extends BasePage {
                 .until(ExpectedConditions.invisibilityOfElementLocated(rowLocator(employeeId)));
         return this;
     }
+
+    public int getVisibleResultsCount() {
+        return driver.findElements(resultRows).size();
+    }
+
 }
