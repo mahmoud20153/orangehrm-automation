@@ -14,6 +14,7 @@ public class DashboardPage extends BasePage {
     private final By pimMenu = By.cssSelector("a.oxd-main-menu-item[href*='viewPimModule']");
     private final By adminMenuLink =
             By.xpath("//a[contains(@class,'oxd-main-menu-item')][.//span[normalize-space()='Admin']]");
+
     public DashboardPage(WebDriver driver) {
         super(driver);
     }

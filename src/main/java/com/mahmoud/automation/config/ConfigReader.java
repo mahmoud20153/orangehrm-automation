@@ -7,7 +7,7 @@ import java.util.Properties;
 
 /**
  * Central configuration manager.
- *
+ * <p>
  * Priority:
  * JVM system property (-Dbrowser=firefox)
  * >

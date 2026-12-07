@@ -8,7 +8,8 @@ public final class TestDataUtil {
     private static final AtomicLong LAST_ID = new AtomicLong();
     private static final AtomicLong LAST_SUFFIX = new AtomicLong();
 
-    private TestDataUtil() {}
+    private TestDataUtil() {
+    }
 
     /**
      * 9 digits, never repeated within one run, ASCII digits on any machine locale.
@@ -20,7 +21,9 @@ public final class TestDataUtil {
         return String.format(Locale.ROOT, "%09d", next);
     }
 
-    /** Short suffix for names, never repeated within one run. */
+    /**
+     * Short suffix for names, never repeated within one run.
+     */
     public static String uniqueSuffix() {
         long candidate = System.currentTimeMillis() % 100_000L;
         long next = LAST_SUFFIX.updateAndGet(previous -> Math.max(previous + 1, candidate));

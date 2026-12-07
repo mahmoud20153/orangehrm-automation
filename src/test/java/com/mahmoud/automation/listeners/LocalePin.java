@@ -7,7 +7,7 @@ import java.util.Locale;
 
 /**
  * Pins the JVM default locale for the whole run.
- *
+ * <p>
  * On a machine whose locale is Arabic, String.format("%d") produces Arabic-Indic digits.
  * Scripts and locators built at runtime then contain characters the browser cannot parse
  * (for example "cells[٢]"), and the test fails with "Invalid or unexpected token".

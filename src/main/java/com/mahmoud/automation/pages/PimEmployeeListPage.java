@@ -7,13 +7,13 @@ import org.openqa.selenium.support.ui.ExpectedConditions;
 
 /**
  * Page Object for PIM > Employee List.
- *
+ * <p>
  * Design rules:
- *  - "Loaded" is anchored on URL + a stable control (Add button), NOT on row count,
- *    because zero rows is a legitimate business state (empty filter / no records).
- *  - Row actions are scoped to the row whose Id cell matches a business key,
- *    never "first row", because the table refreshes asynchronously after Search.
- *  - Every wait carries a message supplier that prints the live URL on failure.
+ * - "Loaded" is anchored on URL + a stable control (Add button), NOT on row count,
+ * because zero rows is a legitimate business state (empty filter / no records).
+ * - Row actions are scoped to the row whose Id cell matches a business key,
+ * never "first row", because the table refreshes asynchronously after Search.
+ * - Every wait carries a message supplier that prints the live URL on failure.
  */
 public class PimEmployeeListPage extends BasePage {
 
@@ -81,7 +81,9 @@ public class PimEmployeeListPage extends BasePage {
         return this;
     }
 
-    /** Explicit row-count expectation, used AFTER a search. Settles the loader first. */
+    /**
+     * Explicit row-count expectation, used AFTER a search. Settles the loader first.
+     */
     public PimEmployeeListPage waitForResults(int expected) {
         waitForLoaderToDisappear();
         wait.withMessage(() -> "Expected " + expected + " row(s). Current URL: " + driver.getCurrentUrl())
@@ -100,7 +102,9 @@ public class PimEmployeeListPage extends BasePage {
 
     // ---------- Row actions (scoped by Id, race-free) ----------
 
-    /** Opens ONLY the employee with this Id — immune to refresh races and row order. */
+    /**
+     * Opens ONLY the employee with this Id — immune to refresh races and row order.
+     */
     public PimPersonalDetailsPage editEmployeeById(String employeeId) {
         wait.withMessage(() -> "Edit button for Id " + employeeId + " not visible. URL=" + driver.getCurrentUrl())
                 .until(ExpectedConditions.visibilityOfElementLocated(editButtonInRow(employeeId)));
@@ -108,7 +112,9 @@ public class PimEmployeeListPage extends BasePage {
         return new PimPersonalDetailsPage(driver).waitUntilReady();
     }
 
-    /** Deletes ONLY the employee with this Id, then waits until its row is gone. */
+    /**
+     * Deletes ONLY the employee with this Id, then waits until its row is gone.
+     */
     public PimEmployeeListPage deleteEmployeeById(String employeeId) {
         wait.withMessage(() -> "Delete button for Id " + employeeId + " not visible. URL=" + driver.getCurrentUrl())
                 .until(ExpectedConditions.visibilityOfElementLocated(deleteButtonInRow(employeeId)));

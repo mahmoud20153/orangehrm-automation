@@ -18,7 +18,9 @@ public class PimTest extends BaseTest {
 
     private final List<String> createdEmployeeIds = new ArrayList<>();
 
-    /** Employees registered here are deleted after the test, after any failure screenshot. */
+    /**
+     * Employees registered here are deleted after the test, after any failure screenshot.
+     */
     private void registerForCleanup(String employeeId) {
         createdEmployeeIds.add(employeeId);
     }

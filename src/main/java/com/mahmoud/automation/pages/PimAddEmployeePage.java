@@ -19,12 +19,12 @@ public class PimAddEmployeePage extends BasePage {
     private final By employeeIdError = By.xpath(
             "//label[normalize-space()='Employee Id']/following::span[contains(@class,'oxd-input-field-error-message')][1]");
 
-    public String getEmployeeIdError() {
-        return getText(employeeIdError);
-    }
-
     public PimAddEmployeePage(WebDriver driver) {
         super(driver);
+    }
+
+    public String getEmployeeIdError() {
+        return getText(employeeIdError);
     }
 
     public boolean isAddEmployeePageDisplayed() {

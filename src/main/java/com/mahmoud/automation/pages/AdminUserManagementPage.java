@@ -4,17 +4,15 @@ import org.openqa.selenium.By;
 import org.openqa.selenium.JavascriptExecutor;
 import org.openqa.selenium.TimeoutException;
 import org.openqa.selenium.WebDriver;
-import org.openqa.selenium.WebElement;
 import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.WebDriverWait;
 
 import java.time.Duration;
-import java.util.ArrayList;
 import java.util.List;
 
 /**
  * Page Object for Admin > User Management (System Users).
- *
+ * <p>
  * Cell indexes inside a row (0-based, checkbox included):
  * 0 = checkbox, 1 = Username, 2 = User Role, 3 = Employee Name, 4 = Status, 5 = Actions
  */
@@ -98,17 +96,18 @@ public class AdminUserManagementPage extends BasePage {
     public AdminUserManagementPage filterByUserRole(String role) {
         selectDropdownValue(userRoleSelect, role);
         triggerSearch();
-       return this;
+        return this;
     }
 
     public AdminUserManagementPage filterByStatus(String status) {
         selectDropdownValue(statusSelect, status);
-       triggerSearch();
-       return this;
+        triggerSearch();
+        return this;
     }
 
     public AdminUserManagementPage searchByUsername(String username) {
-        type(usernameSearch, username);triggerSearch();
+        type(usernameSearch, username);
+        triggerSearch();
         return this;
     }
 
@@ -136,7 +135,9 @@ public class AdminUserManagementPage extends BasePage {
         }
     }
 
-    /** Parses "(17) Records Found" into 17. */
+    /**
+     * Parses "(17) Records Found" into 17.
+     */
     public int getRecordsCount() {
         return Integer.parseInt(getText(recordsFoundLabel).replaceAll("[^0-9]", ""));
     }
