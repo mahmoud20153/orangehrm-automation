@@ -3,6 +3,8 @@
     <listeners>
         <listener class-name="com.mahmoud.automation.listeners.LocalePin"/>
         <listener class-name="com.mahmoud.automation.listeners.TestListener"/>
+        <listener class-name="com.mahmoud.automation.listeners.TestListener" />
+        <listener class-name="com.mahmoud.automation.listeners.RetryTransformer" />
     </listeners>
 
     <test name="Smoke Tests">
