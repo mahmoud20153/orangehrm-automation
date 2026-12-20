@@ -180,4 +180,26 @@ public abstract class BasePage {
         }
         return driver.findElements(By.cssSelector(".oxd-table-body .oxd-table-card")).size();
     }
+
+    /**
+     * OXD autocomplete is a three-step widget:
+     *   1. type a hint  2. wait for the option list  3. click the matching option.
+     * sendKeys alone never selects a value — the model only updates on option click.
+     */
+    protected void selectAutocompleteOption(By inputLocator, String hint, String labelContains) {
+        type(inputLocator, hint);
+
+        By anyOption = By.cssSelector(".oxd-autocomplete-option, [role='option']");
+        wait.withMessage(() -> "No autocomplete options for hint '" + hint + "'. URL=" + driver.getCurrentUrl())
+                .until(d -> !d.findElements(anyOption).isEmpty());
+
+        By target = By.xpath(
+                "//div[contains(@class,'oxd-autocomplete-option')][contains(normalize-space(),'" + labelContains + "')]"
+                        + " | //*[@role='option'][contains(normalize-space(),'" + labelContains + "')]");
+        wait.withMessage(() -> "Autocomplete option containing '" + labelContains
+                        + "' not visible. URL=" + driver.getCurrentUrl())
+                .until(ExpectedConditions.visibilityOfElementLocated(target));
+        click(target);
+    }
+
 }

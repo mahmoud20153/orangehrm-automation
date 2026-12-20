@@ -11,7 +11,7 @@ import java.util.List;
 /** Page Object for Time > Timesheets > Employee Timesheets. */
 public class EmployeeTimesheetsPage extends TimeBasePage {
 
-    /** Scoped to the form so it can never match the "View" buttons inside table rows. */
+    /** Form-scoped so it can never match the "View" buttons inside table rows. */
     private final By viewButton = By.xpath("//form//button[normalize-space()='View']");
     private final By employeeNameInput = By.xpath(
             "//label[contains(normalize-space(),'Employee Name')]/ancestor::div[contains(@class,'oxd-input-group')]//input");
@@ -28,7 +28,6 @@ public class EmployeeTimesheetsPage extends TimeBasePage {
                         ExpectedConditions.urlContains("/time/"),
                         ExpectedConditions.visibilityOfElementLocated(viewButton)));
         waitForLoaderToDisappear();
-        wait.until(d -> readRecordsCount() >= 0);
         return this;
     }
 
@@ -36,10 +35,18 @@ public class EmployeeTimesheetsPage extends TimeBasePage {
         return isDisplayed(employeeNameInput) && isDisplayed(viewButton);
     }
 
-    /** Clicks View with no employee selected — the required-field validation path. */
+    /** Negative path: View with no employee selected. */
     public EmployeeTimesheetsPage clickView() {
         click(viewButton);
         return this;
+    }
+
+    /** Happy path: autocomplete-select the employee, then View. */
+    public EmployeeTimesheetDetailPage viewTimesheetFor(String employeeName) {
+        String hint = employeeName.trim().split("\\s+")[0];
+        selectAutocompleteOption(employeeNameInput, hint, employeeName);
+        click(viewButton);
+        return new EmployeeTimesheetDetailPage(driver).waitUntilLoaded(employeeName);
     }
 
     public List<String> getValidationMessages() {

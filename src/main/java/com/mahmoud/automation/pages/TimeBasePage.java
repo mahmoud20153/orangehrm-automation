@@ -6,10 +6,7 @@ import org.openqa.selenium.support.ui.ExpectedConditions;
 
 /**
  * Shared top-navigation for all Time screens.
- *
- * Time uses two-step dropdown navigation (unlike PIM's flat tabs):
- * click the menu trigger, wait for the item, then click the item.
- * Modeling it once keeps every Time page consistent.
+ * Two-step dropdown navigation: click trigger, wait for item, click item.
  */
 public abstract class TimeBasePage extends BasePage {
 
@@ -36,5 +33,10 @@ public abstract class TimeBasePage extends BasePage {
     public EmployeeTimesheetsPage openEmployeeTimesheets() {
         openTopMenu("Timesheets", "Employee Timesheets");
         return new EmployeeTimesheetsPage(driver).waitUntilLoaded();
+    }
+
+    public AttendanceMyRecordsPage openAttendanceMyRecords() {
+        openTopMenu("Attendance", "My Records");
+        return new AttendanceMyRecordsPage(driver).waitUntilLoaded();
     }
 }

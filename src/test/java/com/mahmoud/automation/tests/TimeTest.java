@@ -1,10 +1,13 @@
 package com.mahmoud.automation.tests;
 
 import com.mahmoud.automation.base.BaseTest;
+import com.mahmoud.automation.pages.AttendanceMyRecordsPage;
+import com.mahmoud.automation.pages.EmployeeTimesheetDetailPage;
 import com.mahmoud.automation.pages.EmployeeTimesheetsPage;
 import com.mahmoud.automation.pages.MyTimesheetsPage;
 import org.testng.Assert;
 import org.testng.annotations.Test;
+import org.testng.SkipException;
 
 import java.util.List;
 
@@ -62,4 +65,34 @@ public class TimeTest extends BaseTest {
                 "My Timesheet content was not displayed after dropdown navigation");
         log.info("Navigated to My Timesheets via the Timesheets dropdown");
     }
+
+    @Test(description = "Selecting an employee via autocomplete opens that employee's timesheet")
+    public void viewEmployeeTimesheetUsingAutocomplete() {
+        EmployeeTimesheetsPage timesheets = loginAsAdmin().openTime();
+
+        List<String> names = timesheets.getPendingEmployeeNames();
+        if (names.isEmpty()) {
+            throw new SkipException(
+                    "No pending timesheets on this shared demo — cannot derive an employee with a timesheet");
+        }
+        String employeeName = names.get(0);
+
+        EmployeeTimesheetDetailPage detail = timesheets.viewTimesheetFor(employeeName);
+
+        Assert.assertTrue(detail.isTimesheetFor(employeeName),
+                "Opened timesheet does not belong to " + employeeName);
+        Assert.assertTrue(detail.hasPeriodLabel(),
+                "Timesheet Period was not displayed on the timesheet view");
+        log.info("Autocomplete selected [{}] and opened their timesheet", employeeName);
+    }
+
+    @Test(description = "Attendance > My Records opens from the Attendance dropdown")
+    public void attendanceMyRecordsOpensFromDropdown() {
+        AttendanceMyRecordsPage attendance = loginAsAdmin().openTime().openAttendanceMyRecords();
+
+        Assert.assertTrue(attendance.isAttendanceDisplayed(),
+                "Attendance My Records content was not displayed after dropdown navigation");
+        log.info("Attendance My Records opened ({} records)", attendance.getRecordsCount());
+    }
+
 }
