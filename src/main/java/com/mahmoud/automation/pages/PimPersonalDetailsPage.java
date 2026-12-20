@@ -1,3 +1,4 @@
+
 package com.mahmoud.automation.pages;
 
 import org.openqa.selenium.By;
@@ -13,24 +14,36 @@ import org.openqa.selenium.support.ui.ExpectedConditions;
  */
 public class PimPersonalDetailsPage extends BasePage {
 
-    /** Employee name block — NOT the topbar breadcrumb (that shows the module name). */
-    private final By employeeNameHeader = By.cssSelector(".orangehrm-edit-employee-name h6");
+    // Employee name block — not the topbar breadcrumb.
+    private final By employeeNameHeader =
+            By.cssSelector(".orangehrm-edit-employee-name h6");
 
-    private final By firstNameInput = By.cssSelector("input[placeholder='First Name']");
-    private final By lastNameInput = By.cssSelector("input[placeholder='Last Name']");
+    private final By firstNameInput =
+            By.cssSelector("input[placeholder='First Name']");
 
-    private final By saveButton = By.xpath("//button[normalize-space()='Save']");
-    private final By successToast = By.cssSelector(".oxd-toast--success");
+    private final By lastNameInput =
+            By.cssSelector("input[placeholder='Last Name']");
+
+    private final By saveButton =
+            By.xpath("//button[normalize-space()='Save']");
+
+    private final By successToast =
+            By.cssSelector(".oxd-toast--success");
 
     public PimPersonalDetailsPage(WebDriver driver) {
         super(driver);
     }
 
     public PimPersonalDetailsPage waitUntilReady() {
-        wait.withMessage(() -> "Personal Details not loaded. URL=" + driver.getCurrentUrl())
-                .until(ExpectedConditions.and(
-                        ExpectedConditions.urlContains("/pim/viewPersonalDetails"),
-                        ExpectedConditions.visibilityOfElementLocated(employeeNameHeader)));
+        wait.withMessage(() ->
+                "Personal Details not loaded. URL=" + driver.getCurrentUrl()
+        ).until(ExpectedConditions.and(
+                ExpectedConditions.urlContains("/pim/viewPersonalDetails"),
+                ExpectedConditions.visibilityOfElementLocated(employeeNameHeader),
+                ExpectedConditions.visibilityOfElementLocated(firstNameInput),
+                ExpectedConditions.visibilityOfElementLocated(lastNameInput)
+        ));
+
         waitForLoaderToDisappear();
         return this;
     }
@@ -43,24 +56,27 @@ public class PimPersonalDetailsPage extends BasePage {
         return getText(employeeNameHeader);
     }
 
-    // ---------- Form values (the real data contract) ----------
+    // ---------- Form values ----------
 
     public String getFirstName() {
-        return waitForVisible(firstNameInput).getAttribute("value");
+        return waitForVisible(firstNameInput).getDomProperty("value");
     }
 
     public String getLastName() {
-        return waitForVisible(lastNameInput).getAttribute("value");
+        return waitForVisible(lastNameInput).getDomProperty("value");
     }
 
     // ---------- Actions ----------
 
     public PimPersonalDetailsPage changeLastName(String lastName) {
         WebElement input = waitForVisible(lastNameInput);
+
         ((JavascriptExecutor) driver).executeScript(
                 "arguments[0].value = '';" +
                         "arguments[0].dispatchEvent(new Event('input', { bubbles: true }));",
-                input);
+                input
+        );
+
         type(lastNameInput, lastName);
         return this;
     }

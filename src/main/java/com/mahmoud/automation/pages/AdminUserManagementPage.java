@@ -1,11 +1,9 @@
 package com.mahmoud.automation.pages;
 
-import org.openqa.selenium.By;
-import org.openqa.selenium.JavascriptExecutor;
-import org.openqa.selenium.TimeoutException;
-import org.openqa.selenium.WebDriver;
+import org.openqa.selenium.*;
 import org.openqa.selenium.support.ui.ExpectedConditions;
-
+import org.openqa.selenium.support.ui.WebDriverWait;
+import java.time.Duration;
 import java.util.List;
 
 /**
@@ -42,12 +40,25 @@ public class AdminUserManagementPage extends BasePage {
     }
 
     public AdminUserManagementPage waitUntilLoaded() {
-        wait.withMessage(() -> "System Users page not loaded. Current URL: " + driver.getCurrentUrl())
-                .until(ExpectedConditions.and(
-                        ExpectedConditions.urlContains("/admin/viewSystemUsers"),
-                        ExpectedConditions.visibilityOfElementLocated(addButton)));
+
+        wait.withMessage(() ->
+                "System Users page URL not reached. Current URL: "
+                        + driver.getCurrentUrl()
+        ).until(ExpectedConditions.urlContains("/admin/viewSystemUsers"));
+
+        wait.withMessage(() ->
+                "System Users search form was not loaded. Current URL: "
+                        + driver.getCurrentUrl()
+        ).until(d ->
+                d.findElements(usernameSearch).stream()
+                        .anyMatch(WebElement::isDisplayed)
+                        &&
+                        d.findElements(searchButton).stream()
+                                .anyMatch(WebElement::isDisplayed)
+        );
+
         waitForLoaderToDisappear();
-        wait.until(d -> getRecordsCount() >= 0);
+
         return this;
     }
 
@@ -170,5 +181,23 @@ public class AdminUserManagementPage extends BasePage {
 
     public List<String> getUserRoleColumn() {
         return getColumnValues(CELL_USER_ROLE);
+    }
+
+    public void waitForRoleFilter(String expectedRole) {
+
+        WebDriverWait wait = new WebDriverWait(
+                driver,
+                Duration.ofSeconds(10)
+        );
+
+        wait.until(d -> {
+
+            List<String> roles = getUserRoleColumn();
+
+            return !roles.isEmpty()
+                    && roles.stream().allMatch(
+                    role -> role.trim().equals(expectedRole)
+            );
+        });
     }
 }

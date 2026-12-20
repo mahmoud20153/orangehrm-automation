@@ -103,4 +103,11 @@ public class PimEmployeeListPage extends BasePage {
                 .until(ExpectedConditions.invisibilityOfElementLocated(rowLocator(employeeId)));
         return this;
     }
+
+    public int getVisibleResultsCount() {
+        return driver.findElements(
+                By.cssSelector(".oxd-table-body .oxd-table-card")
+        ).size();
+    }
+
 }

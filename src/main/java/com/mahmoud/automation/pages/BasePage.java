@@ -47,21 +47,30 @@ public abstract class BasePage {
      * NOTE: there must be exactly ONE click(By) method in this class.
      */
     protected void click(By locator) {
-        wait.withMessage(() -> "Unable to click " + locator + ". URL=" + driver.getCurrentUrl())
-                .until(d -> {
-                    try {
-                        WebElement element = d.findElement(locator);
-                        if (!element.isDisplayed()) {
-                            return false;
-                        }
-                        element.click();
-                        return true;
-                    } catch (StaleElementReferenceException
-                             | ElementClickInterceptedException
-                             | NoSuchElementException e) {
-                        return false;
-                    }
-                });
+        wait.withMessage(() ->
+                "Unable to click " + locator + ". URL=" + driver.getCurrentUrl()
+        ).until(d -> {
+            try {
+                wait.until(ExpectedConditions.invisibilityOfElementLocated(formLoader));
+                wait.until(ExpectedConditions.invisibilityOfElementLocated(spinner));
+
+                WebElement element = d.findElement(locator);
+
+                if (!element.isDisplayed() || !element.isEnabled()) {
+                    return false;
+                }
+
+                wait.until(ExpectedConditions.elementToBeClickable(locator));
+                d.findElement(locator).click();
+
+                return true;
+
+            } catch (StaleElementReferenceException
+                     | ElementClickInterceptedException
+                     | NoSuchElementException e) {
+                return false;
+            }
+        });
     }
 
     protected void type(By locator, String text) {
