@@ -21,6 +21,14 @@ public class DashboardPage extends BasePage {
     private final By leaveMenuLink =
             By.xpath("//a[contains(@class,'oxd-main-menu-item')][.//span[normalize-space()='Leave']]");
 
+    private final By timeMenuLink =
+            By.xpath("//a[contains(@class,'oxd-main-menu-item')][.//span[normalize-space()='Time']]");
+
+    public EmployeeTimesheetsPage openTime() {
+        click(timeMenuLink);
+        return new EmployeeTimesheetsPage(driver).waitUntilLoaded();
+    }
+
     public boolean isDashboardDisplayed() {
         return isDisplayed(dashboardTitle);
     }

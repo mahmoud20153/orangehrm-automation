@@ -1,9 +1,11 @@
 package com.mahmoud.automation.pages;
 
-import org.openqa.selenium.*;
+import org.openqa.selenium.By;
+import org.openqa.selenium.JavascriptExecutor;
+import org.openqa.selenium.TimeoutException;
+import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.support.ui.ExpectedConditions;
-import org.openqa.selenium.support.ui.WebDriverWait;
-import java.time.Duration;
+
 import java.util.List;
 
 /**
@@ -40,50 +42,17 @@ public class AdminUserManagementPage extends BasePage {
     }
 
     public AdminUserManagementPage waitUntilLoaded() {
-
-        wait.withMessage(() ->
-                "System Users page URL not reached. Current URL: "
-                        + driver.getCurrentUrl()
-        ).until(ExpectedConditions.urlContains("/admin/viewSystemUsers"));
-
-        wait.withMessage(() ->
-                "System Users search form was not loaded. Current URL: "
-                        + driver.getCurrentUrl()
-        ).until(d ->
-                d.findElements(usernameSearch).stream()
-                        .anyMatch(WebElement::isDisplayed)
-                        &&
-                        d.findElements(searchButton).stream()
-                                .anyMatch(WebElement::isDisplayed)
-        );
-
+        wait.withMessage(() -> "System Users page not loaded. Current URL: " + driver.getCurrentUrl())
+                .until(ExpectedConditions.and(
+                        ExpectedConditions.urlContains("/admin/viewSystemUsers"),
+                        ExpectedConditions.visibilityOfElementLocated(addButton)));
         waitForLoaderToDisappear();
-
         return this;
     }
 
-    // ---------- Records count (non-blocking) ----------
-
-    private String readRecordsText() {
-        String script =
-                "var els = document.querySelectorAll('span, p, div');" +
-                        "for (var i = 0; i < els.length; i++) {" +
-                        "  var t = els[i].innerText || '';" +
-                        "  if (t.indexOf('Records Found') !== -1 && t.length < 60) return t;" +
-                        "}" +
-                        "return '';";
-        Object result = ((JavascriptExecutor) driver).executeScript(script);
-        return result == null ? "" : result.toString();
-    }
-
-    /** -1 means "not rendered yet", so an outer polling wait can safely retry. */
+    /** Inherits readRecordsText() / readRecordsCount() from BasePage — no local copy. */
     public int getRecordsCount() {
-        String text = readRecordsText();
-        if (text.contains("No Records Found")) {
-            return 0;
-        }
-        String digits = text.replaceAll("[^0-9]", "");
-        return digits.isEmpty() ? -1 : Integer.parseInt(digits);
+        return readRecordsCount();
     }
 
     public AdminUserManagementPage waitForRecordsCount(int expected) {
@@ -182,22 +151,31 @@ public class AdminUserManagementPage extends BasePage {
     public List<String> getUserRoleColumn() {
         return getColumnValues(CELL_USER_ROLE);
     }
+    /**
+     * Waits until the table actually REFLECTS the applied role filter:
+     * rows exist AND every User Role cell equals the expected role.
+     * Presence alone is not enough — stale unfiltered rows can still be on screen.
+     */
+    public AdminUserManagementPage waitForRoleFilter(String expectedRole) {
+        waitForLoaderToDisappear();
+        wait.withMessage(() -> "Table never reflected role filter '" + expectedRole
+                        + "'. URL=" + driver.getCurrentUrl())
+                .until(d -> {
+                    List<String> roles = getUserRoleColumn();
+                    return !roles.isEmpty() && roles.stream().allMatch(expectedRole::equals);
+                });
+        return this;
+    }
 
-    public void waitForRoleFilter(String expectedRole) {
-
-        WebDriverWait wait = new WebDriverWait(
-                driver,
-                Duration.ofSeconds(10)
-        );
-
-        wait.until(d -> {
-
-            List<String> roles = getUserRoleColumn();
-
-            return !roles.isEmpty()
-                    && roles.stream().allMatch(
-                    role -> role.trim().equals(expectedRole)
-            );
-        });
+    /** Same content contract for username search: every returned username contains the term. */
+    public AdminUserManagementPage waitForUsernameFilter(String username) {
+        waitForLoaderToDisappear();
+        wait.withMessage(() -> "Table never reflected username search '" + username
+                        + "'. URL=" + driver.getCurrentUrl())
+                .until(d -> {
+                    List<String> names = getUsernameColumn();
+                    return !names.isEmpty() && names.stream().allMatch(n -> n.contains(username));
+                });
+        return this;
     }
 }

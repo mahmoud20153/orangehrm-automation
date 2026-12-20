@@ -1,7 +1,6 @@
 package com.mahmoud.automation.pages;
 
 import org.openqa.selenium.By;
-import org.openqa.selenium.JavascriptExecutor;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.support.ui.ExpectedConditions;
@@ -16,6 +15,7 @@ public class LeaveListPage extends LeaveBasePage {
     private final By leaveTypeSelect = By.xpath(
             "//label[normalize-space()='Leave Type']/ancestor::div[contains(@class,'oxd-input-group')]//div[contains(@class,'oxd-select')]");
     private final By dropdownOptions = By.cssSelector("[role='listbox'] [role='option']");
+    private final By listBox = By.cssSelector("[role='listbox']");
 
     public LeaveListPage(WebDriver driver) {
         super(driver);
@@ -30,59 +30,34 @@ public class LeaveListPage extends LeaveBasePage {
         return this;
     }
 
-    /** Reads the records label via JS — works regardless of span/p/div markup. */
-    private String readRecordsText() {
-        String script =
-                "var els = document.querySelectorAll('span, p, div');" +
-                        "for (var i = 0; i < els.length; i++) {" +
-                        "  var t = els[i].innerText || '';" +
-                        "  if (t.indexOf('Records Found') !== -1 && t.length < 60) return t;" +
-                        "}" +
-                        "return '';";
-        Object result = ((JavascriptExecutor) driver).executeScript(script);
-        return result == null ? "" : result.toString();
-    }
-
-    /** Waits until the label actually contains a number (or 'No Records Found'). */
+    /** Inherits readRecordsText() / readRecordsCount() from BasePage — no local copy. */
     public int getRecordsCount() {
-        wait.withMessage(() -> "Records label never showed a count. URL=" + driver.getCurrentUrl())
-                .until(d -> {
-                    String text = readRecordsText();
-                    return text.contains("No Records Found")
-                            || !text.replaceAll("[^0-9]", "").isEmpty();
-                });
-        String text = readRecordsText();
-        if (text.contains("No Records Found")) {
-            return 0;
-        }
-        return Integer.parseInt(text.replaceAll("[^0-9]", ""));
+        return readRecordsCount();
     }
 
+    /** Picks the first real option from the Leave Type dropdown and returns its exact label. */
     public String selectFirstAvailableLeaveType() {
         click(leaveTypeSelect);
+        wait.withMessage(() -> "Leave Type dropdown shows no options. URL=" + driver.getCurrentUrl())
+                .until(ExpectedConditions.visibilityOfElementLocated(dropdownOptions));
 
-        // Wait for dropdown to fully load with actual options
-        wait.withMessage(() -> "Leave type options not loaded. URL=" + driver.getCurrentUrl())
-                .until(d -> {
-                    List<WebElement> options = d.findElements(By.cssSelector("[role='listbox'] [role='option']"));
-                    return options.stream()
-                            .map(opt -> opt.getText().trim())
-                            .anyMatch(text -> !text.isEmpty()
-                                    && !text.equals("-- Select --")
-                                    && !text.equals("No Records Found"));
-                });
+        List<String> labels = new ArrayList<>();
+        for (WebElement option : driver.findElements(dropdownOptions)) {
+            labels.add(option.getText().trim());
+        }
+        click(leaveTypeSelect);   // toggle closed
+        wait.until(ExpectedConditions.invisibilityOfElementLocated(listBox));
 
-        List<WebElement> options = driver.findElements(By.cssSelector("[role='listbox'] [role='option']"));
-        String selected = options.stream()
-                .map(opt -> opt.getText().trim())
-                .filter(text -> !text.isEmpty() && !text.equals("-- Select --") && !text.equals("No Records Found"))
+        String chosen = labels.stream()
+                .filter(s -> !s.isEmpty()
+                        && !s.startsWith("--")
+                        && !s.equalsIgnoreCase("No Records Found"))
                 .findFirst()
-                .orElseThrow(() -> new AssertionError("No valid leave types found in dropdown"));
+                .orElseThrow(() -> new IllegalStateException(
+                        "No leave types available on this environment. Options were: " + labels));
 
-        click(By.xpath("//div[@role='option'][normalize-space()='" + selected + "']"));
-        wait.until(ExpectedConditions.invisibilityOfElementLocated(By.cssSelector("[role='listbox']")));
-
-        return selected;
+        selectOxdDropdownValue(leaveTypeSelect, chosen);
+        return chosen;
     }
 
     public LeaveListPage search() {

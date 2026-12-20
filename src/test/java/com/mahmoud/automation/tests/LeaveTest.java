@@ -6,6 +6,7 @@ import com.mahmoud.automation.pages.LeaveListPage;
 import com.mahmoud.automation.pages.LeaveMyLeavePage;
 import com.mahmoud.automation.utils.TestDataUtil;
 import org.testng.Assert;
+import org.testng.SkipException;
 import org.testng.annotations.Test;
 
 import java.time.LocalDate;
@@ -43,10 +44,17 @@ public class LeaveTest extends BaseTest {
 
     @Test(description = "Applying a one-day leave shows a success toast and appears in My Leave")
     public void userCanApplyLeaveAndSeeItInMyLeave() {
+        LeaveApplyPage applyPage = loginAsAdmin().openLeaveList().openApplyTab();
+
+        // Precondition: the employee must have leave balance. On a shared demo this is
+        // not guaranteed; an unmet precondition is a SKIP, not a product failure.
+        if (!applyPage.isApplyFormAvailable()) {
+            throw new SkipException(
+                    "Admin employee has no leave balance on this shared demo — apply-leave precondition not met");
+        }
+
         LocalDate tomorrow = LocalDate.now().plusDays(1);
         String commentPrefix = "AutoLeave" + TestDataUtil.uniqueSuffix();
-
-        LeaveApplyPage applyPage = loginAsAdmin().openLeaveList().openApplyTab();
 
         String leaveType = applyPage.selectFirstAvailableLeaveType();
         applyPage.setFromDate(tomorrow)
@@ -55,7 +63,6 @@ public class LeaveTest extends BaseTest {
                 .apply();
 
         LeaveMyLeavePage myLeave = applyPage.openMyLeaveTab();
-
         Assert.assertTrue(myLeave.hasLeaveRow(leaveType, "AutoLeave"),
                 "Applied leave was not found in My Leave with type " + leaveType);
         log.info("Leave [{}] applied for {} and verified in My Leave", leaveType, tomorrow);

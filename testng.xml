@@ -35,4 +35,10 @@
         </classes>
     </test>
 
+    <test name="Time Module Tests">
+        <classes>
+            <class name="com.mahmoud.automation.tests.TimeTest"/>
+        </classes>
+    </test>
+
 </suite>

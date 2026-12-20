@@ -148,4 +148,36 @@ public abstract class BasePage {
                         "return out;";
         return (List<String>) ((JavascriptExecutor) driver).executeScript(script, headerText);
     }
+
+    /** Reads the "(N) Records Found" label via JS. Returns "" when absent — never blocks. */
+    protected String readRecordsText() {
+        String script =
+                "var els = document.querySelectorAll('span, p, div');" +
+                        "for (var i = 0; i < els.length; i++) {" +
+                        "  var t = els[i].innerText || '';" +
+                        "  if (t.indexOf('Records Found') !== -1 && t.length < 60) return t;" +
+                        "}" +
+                        "return '';";
+        Object result = ((JavascriptExecutor) driver).executeScript(script);
+        return result == null ? "" : result.toString();
+    }
+
+    /**
+     * Records count with a safe fallback:
+     *   "(N) Records Found" -> N
+     *   "No Records Found"  -> 0
+     *   label absent (empty result set) -> number of rendered rows
+     * Never blocks, never throws.
+     */
+    protected int readRecordsCount() {
+        String text = readRecordsText();
+        if (text.contains("No Records Found")) {
+            return 0;
+        }
+        String digits = text.replaceAll("[^0-9]", "");
+        if (!digits.isEmpty()) {
+            return Integer.parseInt(digits);
+        }
+        return driver.findElements(By.cssSelector(".oxd-table-body .oxd-table-card")).size();
+    }
 }
