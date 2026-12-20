@@ -7,13 +7,21 @@ on:
     branches: [ main ]
   workflow_dispatch:
 
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
 jobs:
-  test:
+  regression:
+    name: UI Regression (headless Chrome)
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
 
     steps:
-      - name: Check out code
+      - name: Checkout repository
         uses: actions/checkout@v4
 
       - name: Set up JDK 17
@@ -23,17 +31,76 @@ jobs:
           java-version: '17'
           cache: maven
 
-      - name: Run tests (headless Chrome)
-        run: mvn --batch-mode clean test -Dheadless=true -Dbrowser=chrome
+      - name: Run TestNG suite (headless)
+        run: |
+          mvn -B clean test \
+            -Dheadless=true \
+            -Dbrowser=chrome \
+            -Dexplicit.wait=20 \
+            -Dallure.results.directory=target/allure-results
 
-      - name: Upload test artifacts
+      - name: Upload Allure results
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: test-results
-          path: |
-            target/screenshots/
-            target/surefire-reports/
-            allure-results/
-            target/allure-results/
+          name: allure-results
+          path: target/allure-results
+          retention-days: 14
           if-no-files-found: ignore
+
+      - name: Upload failure screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: failure-screenshots
+          path: target/screenshots
+          retention-days: 14
+          if-no-files-found: ignore
+
+      - name: Build Allure HTML report
+        if: always()
+        uses: simple-elf/allure-report-action@master
+        with:
+          allure_results: target/allure-results
+          allure_report: allure-report
+
+      - name: Upload Allure HTML report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: allure-report
+          path: allure-report
+          retention-days: 30
+          if-no-files-found: ignore
+
+  publish-report:
+    name: Publish Allure report to GitHub Pages
+    needs: regression
+    # Publish only the last fully green main build. Failed runs keep their
+    # evidence in the Actions artifacts. Use `if: always()` to publish every run.
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && needs.regression.result == 'success'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Download built Allure report
+        uses: actions/download-artifact@v4
+        with:
+          name: allure-report
+          path: allure-report
+
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: allure-report
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
