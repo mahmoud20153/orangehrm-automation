@@ -89,10 +89,10 @@ public class PimTest extends BaseTest {
 
         Assert.assertTrue(detailPage.isOnPersonalDetailsPage(),
                 "Personal Details page was not displayed after saving");
-        Assert.assertTrue(detailPage.getDisplayedEmployeeName().contains(firstName),
-                "First name not in displayed employee name");
-        Assert.assertTrue(detailPage.getDisplayedEmployeeName().contains(lastName),
-                "Last name not in displayed employee name");
+        Assert.assertEquals(detailPage.getFirstName(), firstName,
+                "First name was not saved on the Personal Details form");
+        Assert.assertEquals(detailPage.getLastName(), lastName,
+                "Last name was not saved on the Personal Details form");
 
         log.info("Employee created successfully: {} {} (ID: {})", firstName, lastName, employeeId);
     }
@@ -189,7 +189,7 @@ public class PimTest extends BaseTest {
                 .save();
         registerForCleanup(employeeId);
 
-        // 2. Find it by Id and open THAT row for editing (never "first row")
+        // 2. Find it by Id and open THAT row for editing (scoped by business key)
         PimPersonalDetailsPage details = dashboard.openPimEmployeeList()
                 .searchByEmployeeId(employeeId)
                 .editEmployeeById(employeeId);

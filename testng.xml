@@ -29,4 +29,10 @@
         </classes>
     </test>
 
+    <test name="Leave Module Tests">
+        <classes>
+            <class name="com.mahmoud.automation.tests.LeaveTest"/>
+        </classes>
+    </test>
+
 </suite>

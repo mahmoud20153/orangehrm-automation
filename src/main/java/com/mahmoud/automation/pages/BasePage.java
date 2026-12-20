@@ -2,6 +2,10 @@ package com.mahmoud.automation.pages;
 
 import com.mahmoud.automation.config.ConfigReader;
 import org.openqa.selenium.By;
+import org.openqa.selenium.ElementClickInterceptedException;
+import org.openqa.selenium.JavascriptExecutor;
+import org.openqa.selenium.NoSuchElementException;
+import org.openqa.selenium.StaleElementReferenceException;
 import org.openqa.selenium.TimeoutException;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
@@ -9,12 +13,20 @@ import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.WebDriverWait;
 
 import java.time.Duration;
+import java.util.List;
 
+/**
+ * Parent of all page objects.
+ * Provides wait-safe, stale-safe interactions so pages never use raw findElement loops.
+ */
 public abstract class BasePage {
 
     protected final WebDriver driver;
     protected final WebDriverWait wait;
+
     private final By formLoader = By.cssSelector(".oxd-form-loader");
+    private final By spinner = By.cssSelector(".oxd-loading-spinner");
+    private final By listBox = By.cssSelector("[role='listbox']");
 
     protected BasePage(WebDriver driver) {
         this.driver = driver;
@@ -22,17 +34,37 @@ public abstract class BasePage {
                 Duration.ofSeconds(ConfigReader.getInt("explicit.wait")));
     }
 
+    // ---------- Core interactions ----------
+
     protected WebElement waitForVisible(By locator) {
         return wait.until(ExpectedConditions.visibilityOfElementLocated(locator));
     }
 
+    /**
+     * Stale-safe, interception-safe click.
+     * Re-locates the element on every attempt, so a Vue re-render between
+     * "found" and "clicked" can never break the interaction.
+     * NOTE: there must be exactly ONE click(By) method in this class.
+     */
     protected void click(By locator) {
-        waitForLoaderToDisappear();
-        waitForVisible(locator).click();
+        wait.withMessage(() -> "Unable to click " + locator + ". URL=" + driver.getCurrentUrl())
+                .until(d -> {
+                    try {
+                        WebElement element = d.findElement(locator);
+                        if (!element.isDisplayed()) {
+                            return false;
+                        }
+                        element.click();
+                        return true;
+                    } catch (StaleElementReferenceException
+                             | ElementClickInterceptedException
+                             | NoSuchElementException e) {
+                        return false;
+                    }
+                });
     }
 
     protected void type(By locator, String text) {
-        waitForLoaderToDisappear();
         WebElement element = waitForVisible(locator);
         element.clear();
         element.sendKeys(text);
@@ -50,9 +82,61 @@ public abstract class BasePage {
         }
     }
 
+    // ---------- Shared UI patterns ----------
+
+    /** Waits for OrangeHRM's form overlay / spinner to be gone. */
     protected void waitForLoaderToDisappear() {
-        new WebDriverWait(driver, Duration.ofSeconds(ConfigReader.getInt("loader.wait")))
-                .until(ExpectedConditions.invisibilityOfElementLocated(formLoader));
+        wait.until(ExpectedConditions.invisibilityOfElementLocated(formLoader));
+        wait.until(ExpectedConditions.invisibilityOfElementLocated(spinner));
     }
 
+    /**
+     * OXD selects are two-step: open the control, click the option,
+     * then wait for the overlay to vanish so it cannot swallow the next click.
+     */
+    protected void selectOxdDropdownValue(By selectLocator, String value) {
+        click(selectLocator);
+        By option = By.xpath("//div[@role='option'][normalize-space()='" + value + "']");
+        wait.withMessage(() -> "Option '" + value + "' not visible in dropdown. URL=" + driver.getCurrentUrl())
+                .until(ExpectedConditions.visibilityOfElementLocated(option));
+        click(option);
+        wait.until(ExpectedConditions.invisibilityOfElementLocated(listBox));
+    }
+
+    /**
+     * Clicks a Search button and absorbs the Vue AJAX loader-mount window:
+     * the spinner is not in the DOM yet at click time, so an immediate
+     * invisibility check would pass before the refresh even starts.
+     */
+    protected void clickSearchAndSettle(By searchButton) {
+        click(searchButton);
+        try {
+            Thread.sleep(500);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        }
+        waitForLoaderToDisappear();
+    }
+
+    /** Reads a table column by HEADER TEXT — immune to column reordering. */
+    @SuppressWarnings("unchecked")
+    protected List<String> readColumnByHeader(String headerText) {
+        String script =
+                "var headers = document.querySelectorAll('[role=\"columnheader\"]');" +
+                        "if (headers.length === 0) headers = document.querySelectorAll('.oxd-table-header .oxd-table-cell');" +
+                        "if (headers.length === 0) headers = document.querySelectorAll('.oxd-table-header-cell');" +
+                        "var idx = -1;" +
+                        "for (var i = 0; i < headers.length; i++) {" +
+                        "  if (headers[i].innerText.trim() === arguments[0]) { idx = i; break; }" +
+                        "}" +
+                        "if (idx === -1) return [];" +
+                        "var rows = document.querySelectorAll('.oxd-table-body .oxd-table-card');" +
+                        "var out = [];" +
+                        "for (var r = 0; r < rows.length; r++) {" +
+                        "  var cells = rows[r].querySelectorAll('.oxd-table-cell');" +
+                        "  if (cells.length > idx) out.push(cells[idx].innerText.trim());" +
+                        "}" +
+                        "return out;";
+        return (List<String>) ((JavascriptExecutor) driver).executeScript(script, headerText);
+    }
 }

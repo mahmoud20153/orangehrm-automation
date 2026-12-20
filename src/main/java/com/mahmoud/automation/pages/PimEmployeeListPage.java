@@ -7,17 +7,10 @@ import org.openqa.selenium.support.ui.ExpectedConditions;
 
 /**
  * Page Object for PIM > Employee List.
- * <p>
- * Design rules:
- * - "Loaded" is anchored on URL + a stable control (Add button), NOT on row count,
- * because zero rows is a legitimate business state (empty filter / no records).
- * - Row actions are scoped to the row whose Id cell matches a business key,
- * never "first row", because the table refreshes asynchronously after Search.
- * - Every wait carries a message supplier that prints the live URL on failure.
+ * Row actions are scoped by Employee Id (business key), never by row index.
  */
 public class PimEmployeeListPage extends BasePage {
 
-    // ---------- Stable locators ----------
     private final By addButton = By.xpath("//button[normalize-space()='Add']");
     private final By employeeIdSearch = By.xpath(
             "//label[normalize-space()='Employee Id']/ancestor::div[contains(@class,'oxd-input-group')]//input");
@@ -29,7 +22,7 @@ public class PimEmployeeListPage extends BasePage {
         super(driver);
     }
 
-    // ---------- Row-scoped locators (business-key targeting) ----------
+    // ---------- Row-scoped locators ----------
 
     private By rowLocator(String employeeId) {
         return By.xpath("//div[contains(@class,'oxd-table-card')]"
@@ -54,10 +47,6 @@ public class PimEmployeeListPage extends BasePage {
         return isDisplayed(addButton);
     }
 
-    /**
-     * Waits until the list screen is truly ready: correct URL + Add button visible + loader gone.
-     * Independent of how many rows the current filter returns.
-     */
     public PimEmployeeListPage waitUntilLoaded() {
         wait.withMessage(() -> "Employee List not loaded. Current URL: " + driver.getCurrentUrl())
                 .until(ExpectedConditions.and(
@@ -76,14 +65,10 @@ public class PimEmployeeListPage extends BasePage {
 
     public PimEmployeeListPage searchByEmployeeId(String employeeId) {
         type(employeeIdSearch, employeeId);
-        click(searchButton);
-        waitForLoaderToDisappear();
+        clickSearchAndSettle(searchButton);
         return this;
     }
 
-    /**
-     * Explicit row-count expectation, used AFTER a search. Settles the loader first.
-     */
     public PimEmployeeListPage waitForResults(int expected) {
         waitForLoaderToDisappear();
         wait.withMessage(() -> "Expected " + expected + " row(s). Current URL: " + driver.getCurrentUrl())
@@ -100,11 +85,8 @@ public class PimEmployeeListPage extends BasePage {
         }
     }
 
-    // ---------- Row actions (scoped by Id, race-free) ----------
+    // ---------- Row actions ----------
 
-    /**
-     * Opens ONLY the employee with this Id — immune to refresh races and row order.
-     */
     public PimPersonalDetailsPage editEmployeeById(String employeeId) {
         wait.withMessage(() -> "Edit button for Id " + employeeId + " not visible. URL=" + driver.getCurrentUrl())
                 .until(ExpectedConditions.visibilityOfElementLocated(editButtonInRow(employeeId)));
@@ -112,9 +94,6 @@ public class PimEmployeeListPage extends BasePage {
         return new PimPersonalDetailsPage(driver).waitUntilReady();
     }
 
-    /**
-     * Deletes ONLY the employee with this Id, then waits until its row is gone.
-     */
     public PimEmployeeListPage deleteEmployeeById(String employeeId) {
         wait.withMessage(() -> "Delete button for Id " + employeeId + " not visible. URL=" + driver.getCurrentUrl())
                 .until(ExpectedConditions.visibilityOfElementLocated(deleteButtonInRow(employeeId)));
@@ -124,9 +103,4 @@ public class PimEmployeeListPage extends BasePage {
                 .until(ExpectedConditions.invisibilityOfElementLocated(rowLocator(employeeId)));
         return this;
     }
-
-    public int getVisibleResultsCount() {
-        return driver.findElements(resultRows).size();
-    }
-
 }

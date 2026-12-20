@@ -18,6 +18,8 @@ public class DashboardPage extends BasePage {
     public DashboardPage(WebDriver driver) {
         super(driver);
     }
+    private final By leaveMenuLink =
+            By.xpath("//a[contains(@class,'oxd-main-menu-item')][.//span[normalize-space()='Leave']]");
 
     public boolean isDashboardDisplayed() {
         return isDisplayed(dashboardTitle);
@@ -41,13 +43,18 @@ public class DashboardPage extends BasePage {
 
     public PimEmployeeListPage openPimEmployeeList() {
         click(pimMenu);
-        wait.until(ExpectedConditions.urlContains("/pim/viewEmployeeList"));   // keep your existing wait line as it is
-        return new PimEmployeeListPage(driver).waitUntilLoaded();              // <- the changed line
+        wait.until(ExpectedConditions.urlContains("/pim/viewEmployeeList"));
+        return new PimEmployeeListPage(driver).waitUntilLoaded();
     }
 
     public AdminUserManagementPage openAdminUserManagement() {
         click(adminMenuLink);
         return new AdminUserManagementPage(driver).waitUntilLoaded();
+    }
+
+    public LeaveListPage openLeaveList() {
+        click(leaveMenuLink);
+        return new LeaveListPage(driver).waitUntilLoaded();
     }
 
 }
