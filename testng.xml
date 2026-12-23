@@ -43,4 +43,10 @@
         </classes>
     </test>
 
+    <test name="Recruitment Module Tests">
+        <classes>
+            <class name="com.mahmoud.automation.tests.RecruitmentTest"/>
+        </classes>
+    </test>
+
 </suite>

@@ -1,6 +1,7 @@
 package com.mahmoud.automation.pages;
 
 import org.openqa.selenium.By;
+import org.openqa.selenium.JavascriptExecutor;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.support.ui.ExpectedConditions;
 
@@ -14,6 +15,20 @@ public class DashboardPage extends BasePage {
     private final By pimMenu = By.cssSelector("a.oxd-main-menu-item[href*='viewPimModule']");
     private final By adminMenuLink =
             By.xpath("//a[contains(@class,'oxd-main-menu-item')][.//span[normalize-space()='Admin']]");
+    private final By recruitmentMenuLink = By.xpath(
+            "//a[contains(@class,'oxd-main-menu-item')][.//span[normalize-space()='Recruitment']]");
+    private final By myInfoMenuLink = By.xpath(
+            "//a[contains(@class,'oxd-main-menu-item')][.//span[normalize-space()='My Info']]");
+
+    public MyInfoPage openMyInfo() {
+        click(myInfoMenuLink);
+        return new MyInfoPage(driver).waitUntilLoaded();
+    }
+
+    public RecruitmentCandidatesPage openRecruitment() {
+        click(recruitmentMenuLink);
+        return new RecruitmentCandidatesPage(driver).waitUntilLoaded();
+    }
 
     public DashboardPage(WebDriver driver) {
         super(driver);
@@ -38,7 +53,14 @@ public class DashboardPage extends BasePage {
     }
 
     public DashboardPage openUserMenu() {
-        click(userDropdown);
+        By dropdown = By.cssSelector(".oxd-userdropdown");
+        // Use JavaScript click to bypass any overlay or click-interception issues
+        ((JavascriptExecutor) driver).executeScript("arguments[0].click();", driver.findElement(dropdown));
+
+        // Wait for the menu to expand
+        By logoutLink = By.xpath("//a[normalize-space()='Logout']");
+        wait.withMessage(() -> "User menu did not expand. URL=" + driver.getCurrentUrl())
+                .until(ExpectedConditions.visibilityOfElementLocated(logoutLink));
         return this;
     }
 
@@ -64,6 +86,7 @@ public class DashboardPage extends BasePage {
         click(leaveMenuLink);
         return new LeaveListPage(driver).waitUntilLoaded();
     }
+
 
 }
 
